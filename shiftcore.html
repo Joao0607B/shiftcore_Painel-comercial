@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShiftCore CRM</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#121a2b;
+      --panel-2:#182235;
+      --line:#253049;
+      --text:#e5e7eb;
+      --muted:#94a3b8;
+      --primary:#3b82f6;
+      --primary-hover:#2563eb;
+      --success:#22c55e;
+      --warning:#f59e0b;
+      --danger:#ef4444;
+      --shadow:0 10px 30px rgba(0,0,0,.25);
+      --radius:16px;
+    }
+
+    *{ box-sizing:border-box; margin:0; padding:0; }
+
+    body{
+      font-family: Inter, Arial, sans-serif;
+      background: linear-gradient(180deg, #0b1020 0%, #0f172a 100%);
+      color:var(--text);
+      min-height:100vh;
+    }
+
+    .app{
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      min-height:100vh;
+    }
+
+    .sidebar{
+      background:rgba(12,18,32,.88);
+      border-right:1px solid var(--line);
+      padding:24px;
+      position:sticky;
+      top:0;
+      height:100vh;
+      overflow:auto;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand{ margin-bottom:24px; }
+    .brand h1{ font-size:22px; margin-bottom:6px; }
+    .brand p{ color:var(--muted); font-size:14px; }
+
+    .section-title{
+      font-size:13px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:var(--muted);
+      margin:18px 0 10px;
+    }
+
+    .main{ padding:24px; }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+      margin-bottom:20px;
+      flex-wrap:wrap;
+    }
+
+    .topbar h2{ font-size:26px; }
+    .topbar p{ color:var(--muted); margin-top:4px; font-size:14px; }
+
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap:14px;
+      margin-bottom:20px;
+    }
+
+    .stat{
+      background:linear-gradient(180deg, var(--panel), var(--panel-2));
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--shadow);
+    }
+
+    .stat span{
+      display:block;
+      color:var(--muted);
+      font-size:13px;
+      margin-bottom:8px;
+    }
+
+    .stat strong{ font-size:28px; }
+
+    .panel{
+      background:linear-gradient(180deg, var(--panel), var(--panel-2));
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--shadow);
+    }
+
+    .filters{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr .8fr;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    .list{ display:grid; gap:14px; }
+
+    .card{
+      background:rgba(15,23,42,.92);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:18px;
+      box-shadow:var(--shadow);
+    }
+
+    .card-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:14px;
+      margin-bottom:12px;
+      flex-wrap:wrap;
+    }
+
+    .card-header h3{ font-size:20px; margin-bottom:4px; }
+    .subtitle{ color:var(--muted); font-size:14px; }
+
+    .badge{
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:600;
+      border:1px solid transparent;
+      white-space:nowrap;
+    }
+
+    .badge.nao{ background:rgba(100,116,139,.15); color:#cbd5e1; border-color:rgba(100,116,139,.35);}
+    .badge.contatado{ background:rgba(59,130,246,.15); color:#93c5fd; border-color:rgba(59,130,246,.35);}
+    .badge.interessado{ background:rgba(245,158,11,.15); color:#fcd34d; border-color:rgba(245,158,11,.35);}
+    .badge.reuniao{ background:rgba(168,85,247,.15); color:#d8b4fe; border-color:rgba(168,85,247,.35);}
+    .badge.cliente{ background:rgba(34,197,94,.15); color:#86efac; border-color:rgba(34,197,94,.35);}
+    .badge.perdido{ background:rgba(239,68,68,.15); color:#fca5a5; border-color:rgba(239,68,68,.35);}
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(180px, 1fr));
+      gap:12px;
+      margin:14px 0;
+    }
+
+    .item{
+      background:rgba(255,255,255,.02);
+      border:1px solid rgba(255,255,255,.04);
+      border-radius:12px;
+      padding:12px;
+    }
+
+    .item span{
+      display:block;
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:6px;
+    }
+
+    .item strong{ font-size:15px; }
+
+    .analysis{
+      background:rgba(59,130,246,.08);
+      border:1px solid rgba(59,130,246,.18);
+      border-radius:12px;
+      padding:12px;
+      margin-top:12px;
+    }
+
+    .analysis p{
+      margin-top:8px;
+      color:#dbeafe;
+      line-height:1.5;
+      font-size:14px;
+    }
+
+    .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .chip{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.05);
+      color:#dbeafe;
+      border:1px solid rgba(255,255,255,.08);
+    }
+
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:16px;
+    }
+
+    button, .btn{
+      border:none;
+      border-radius:12px;
+      padding:11px 14px;
+      cursor:pointer;
+      font-weight:600;
+      font-size:14px;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      transition:.2s;
+    }
+
+    .btn-primary{ background:var(--primary); color:white; }
+    .btn-primary:hover{ background:var(--primary-hover); }
+    .btn-secondary{ background:#1e293b; color:#e2e8f0; border:1px solid #334155; }
+    .btn-warning{ background:var(--warning); color:#111827; }
+    .btn-danger{ background:var(--danger); color:white; }
+    .btn-success{ background:var(--success); color:#052e16; }
+
+    input, textarea, select{
+      width:100%;
+      border:1px solid #334155;
+      background:#0f172a;
+      color:white;
+      border-radius:12px;
+      padding:12px 13px;
+      outline:none;
+      font-size:14px;
+    }
+
+    input:focus, textarea:focus, select:focus{
+      border-color:#60a5fa;
+      box-shadow:0 0 0 3px rgba(59,130,246,.12);
+    }
+
+    textarea{ min-height:90px; resize:vertical; }
+
+    .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .contact-grid{ display:grid; grid-template-columns:110px 1fr; gap:10px; }
+
+    .meeting-fields{ display:none; margin-top:10px; }
+
+    .pdf-option{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-top:10px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .pdf-option input{
+      width:auto;
+      accent-color: var(--primary);
+    }
+
+    .form-actions{ display:flex; gap:10px; margin-top:10px; }
+    .small{ font-size:12px; color:var(--muted); margin-top:8px; line-height:1.5; }
+    .empty{ text-align:center; color:var(--muted); padding:40px 20px; border:1px dashed #334155; border-radius:16px; }
+    .history{ margin-top:14px; border-top:1px solid rgba(255,255,255,.06); padding-top:14px; }
+    .history h4{ font-size:14px; margin-bottom:10px; color:#cbd5e1; }
+    .history ul{ list-style:none; display:grid; gap:8px; }
+    .history li{
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.05);
+      border-radius:10px;
+      padding:10px 12px;
+      font-size:13px;
+      color:#cbd5e1;
+    }
+    .muted{ color:var(--muted); }
+
+    @media (max-width: 1200px){
+      .app{ grid-template-columns: 1fr; }
+      .sidebar{
+        position:relative;
+        height:auto;
+        border-right:none;
+        border-bottom:1px solid var(--line);
+      }
+      .stats{ grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 780px){
+      .stats, .filters, .form-grid, .grid, .contact-grid{
+        grid-template-columns: 1fr;
+      }
+      .main, .sidebar{ padding:16px; }
+      .actions .btn, .actions button{ width:100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>ShiftCore CRM</h1>
+        <p>Mapeamento e análise de empresas</p>
+      </div>
+
+      <div class="section-title">Cadastro / edição</div>
+      <div class="panel">
+        <h3 id="formTitle" style="margin-bottom:14px;">Nova empresa</h3>
+
+        <input id="name" placeholder="Nome da empresa" />
+        <input id="type" placeholder="Tipo de negócio" />
+        <input id="cnpj" placeholder="CNPJ" />
+
+        <div class="form-grid">
+          <input id="revenue" type="number" placeholder="Faturamento estimado" />
+          <input id="employees" type="number" placeholder="Qtd. funcionários" />
+        </div>
+
+        <div class="contact-grid">
+          <input id="ddd" maxlength="2" placeholder="DDD" />
+          <input id="phone" placeholder="Número / WhatsApp" />
+        </div>
+
+        <select id="status">
+          <option>Não contatado</option>
+          <option>Contatado</option>
+          <option>Interessado</option>
+          <option>Reunião</option>
+          <option>Cliente</option>
+          <option>Perdido</option>
+        </select>
+
+        <div id="meetingFields" class="form-grid meeting-fields">
+          <input id="meetingDate" type="date" />
+          <input id="meetingTime" type="time" />
+        </div>
+
+        <label class="pdf-option">
+          <input id="hidePhoneInPdf" type="checkbox" />
+          <span>Ocultar WhatsApp do cliente no PDF</span>
+        </label>
+
+        <textarea id="problems" placeholder="Problemas identificados"></textarea>
+        <textarea id="ideas" placeholder="Oportunidades / melhorias sugeridas"></textarea>
+        <textarea id="notes" placeholder="Observações da visita ou negociação"></textarea>
+
+        <div class="form-actions">
+          <button class="btn-primary" style="flex:1" onclick="saveCompany()">Salvar</button>
+          <button class="btn-secondary" style="flex:1" onclick="resetForm()">Cancelar</button>
+        </div>
+
+        <div class="small">
+          Reunião só aparece quando o status é "Reunião". O horário também entra no PDF gerado.
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Painel comercial</h2>
+          <p>Empresas priorizadas por potencial real e chance de fechamento.</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span>Total de empresas</span><strong id="statTotal">0</strong></div>
+        <div class="stat"><span>Em negociação</span><strong id="statNegotiation">0</strong></div>
+        <div class="stat"><span>Clientes</span><strong id="statClients">0</strong></div>
+        <div class="stat"><span>Potencial médio</span><strong id="statPotential">0</strong></div>
+      </div>
+
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="filters">
+          <input id="search" placeholder="Buscar empresa..." />
+          <select id="filterStatus">
+            <option value="Todos">Todos os status</option>
+            <option>Não contatado</option>
+            <option>Contatado</option>
+            <option>Interessado</option>
+            <option>Reunião</option>
+            <option>Cliente</option>
+            <option>Perdido</option>
+          </select>
+          <select id="sortBy">
+            <option value="recent">Mais recentes</option>
+            <option value="name">Nome</option>
+            <option value="score">Maior prioridade</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="companyList" class="list"></div>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "shiftcore_crm_master_v2";
+    const LEGACY_KEYS = [
+      STORAGE_KEY,
+      "shiftcore_crm_master_v1",
+      "shiftcore_crm_priority_v1",
+      "shiftcore_crm_pro_v5",
+      "shiftcore_crm_pro_v4",
+      "shiftcore_crm_pro_v3",
+      "shiftcore_crm_final",
+      "crm_final",
+      "crm_pro",
+      "crm_v2",
+      "shiftcore_crm",
+      "db"
+    ];
+
+    let db = loadDatabase();
+    let editingId = null;
+
+    const els = {
+      name: document.getElementById("name"),
+      type: document.getElementById("type"),
+      cnpj: document.getElementById("cnpj"),
+      revenue: document.getElementById("revenue"),
+      employees: document.getElementById("employees"),
+      ddd: document.getElementById("ddd"),
+      phone: document.getElementById("phone"),
+      status: document.getElementById("status"),
+      meetingDate: document.getElementById("meetingDate"),
+      meetingTime: document.getElementById("meetingTime"),
+      meetingFields: document.getElementById("meetingFields"),
+      hidePhoneInPdf: document.getElementById("hidePhoneInPdf"),
+      problems: document.getElementById("problems"),
+      ideas: document.getElementById("ideas"),
+      notes: document.getElementById("notes"),
+      formTitle: document.getElementById("formTitle"),
+      search: document.getElementById("search"),
+      filterStatus: document.getElementById("filterStatus"),
+      sortBy: document.getElementById("sortBy"),
+      companyList: document.getElementById("companyList"),
+      statTotal: document.getElementById("statTotal"),
+      statNegotiation: document.getElementById("statNegotiation"),
+      statClients: document.getElementById("statClients"),
+      statPotential: document.getElementById("statPotential")
+    };
+
+    els.status.addEventListener("change", () => toggleMeetingFields());
+    els.search.addEventListener("input", render);
+    els.filterStatus.addEventListener("change", render);
+    els.sortBy.addEventListener("change", render);
+
+    init();
+
+    function init() {
+      persist();
+      resetForm();
+      render();
+    }
+
+    function loadDatabase() {
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        for (const key of LEGACY_KEYS) {
+          const candidate = localStorage.getItem(key);
+          if (candidate) {
+            raw = candidate;
+            break;
+          }
+        }
+      }
+
+      let parsed = [];
+      try {
+        parsed = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        parsed = [];
+      }
+
+      if (!Array.isArray(parsed)) parsed = [];
+
+      return parsed.map((company, index) => normalizeCompany(company, index));
+    }
+
+    function normalizeCompany(company, index = 0) {
+      const created = company.createdAt || new Date().toISOString();
+      const updated = company.updatedAt || created;
+      const id = company.id || `legacy_${index}_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+
+      return {
+        id,
+        name: company.name || "",
+        type: company.type || "",
+        cnpj: cleanDigits(company.cnpj || ""),
+        revenue: Number(company.revenue || 0),
+        employees: Number(company.employees || 0),
+        ddd: cleanDigits(company.ddd || ""),
+        phone: cleanDigits(company.phone || ""),
+        status: company.status || "Não contatado",
+        meetingDate: company.meetingDate || "",
+        meetingTime: company.meetingTime || "",
+        hidePhoneInPdf: !!company.hidePhoneInPdf,
+        problems: company.problems || "",
+        ideas: company.ideas || "",
+        notes: company.notes || "",
+        history: Array.isArray(company.history) ? company.history : [],
+        createdAt: created,
+        updatedAt: updated
+      };
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function uid() {
+      return `${Date.now()}_${Math.random().toString(16).slice(2)}`;
+    }
+
+    function nowText() {
+      return new Date().toLocaleString("pt-BR");
+    }
+
+    function cleanDigits(value) {
+      return String(value || "").replace(/\D/g, "");
+    }
+
+    function formatPhone(ddd, phone) {
+      const cleanDDD = cleanDigits(ddd);
+      const cleanPhoneNumber = cleanDigits(phone);
+
+      if (!cleanDDD && !cleanPhoneNumber) return "Não informado";
+      if (!cleanDDD) return cleanPhoneNumber || "Não informado";
+      if (!cleanPhoneNumber) return `(${cleanDDD})`;
+      return `(${cleanDDD}) ${cleanPhoneNumber}`;
+    }
+
+    function getWhatsAppLink(ddd, phone) {
+      const cleanDDD = cleanDigits(ddd);
+      const cleanPhone = cleanDigits(phone);
+      if (!cleanDDD || !cleanPhone) return "";
+      return `https://wa.me/55${cleanDDD}${cleanPhone}`;
+    }
+
+    function formatCNPJ(cnpj) {
+      const c = cleanDigits(cnpj);
+      if (c.length !== 14) return c || "Não informado";
+      return c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
+    }
+
+    function formatMeeting(date, time) {
+      if (!date && !time) return "Não agendada";
+      if (!date) return time || "Não agendada";
+      const parts = date.split("-");
+      if (parts.length !== 3) return "Não agendada";
+      const formattedDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
+      return time ? `${formattedDate} às ${time}` : formattedDate;
+    }
+
+    function toggleMeetingFields() {
+      const isMeeting = els.status.value === "Reunião";
+      els.meetingFields.style.display = isMeeting ? "grid" : "none";
+    }
+
+    function getCalendarEventData(company) {
+      if (!company.meetingDate || !company.meetingTime) return null;
+      const start = new Date(`${company.meetingDate}T${company.meetingTime}:00`);
+      if (isNaN(start.getTime())) return null;
+      const end = new Date(start.getTime() + 60 * 60 * 1000);
+
+      function pad(n) { return String(n).padStart(2, "0"); }
+      function fmtUTC(d) {
+        return `${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
+      }
+
+      return {
+        title: `Reunião - ${company.name || "Empresa"}`,
+        details: `Reunião comercial da ShiftCore com ${company.name || "empresa"}.`,
+        start,
+        end,
+        startUTC: fmtUTC(start),
+        endUTC: fmtUTC(end)
+      };
+    }
+
+    function getGoogleCalendarLink(company) {
+      const data = getCalendarEventData(company);
+      if (!data) return "";
+      return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(data.title)}&dates=${data.startUTC}/${data.endUTC}&details=${encodeURIComponent(data.details)}`;
+    }
+
+    function downloadICS(id) {
+      const company = db.find(c => c.id === id);
+      const data = company ? getCalendarEventData(company) : null;
+      if (!data) return;
+
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//ShiftCore//CRM//PT-BR",
+        "BEGIN:VEVENT",
+        `UID:${company.id}@shiftcore.local`,
+        `DTSTAMP:${data.startUTC}`,
+        `DTSTART:${data.startUTC}`,
+        `DTEND:${data.endUTC}`,
+        `SUMMARY:${data.title}`,
+        `DESCRIPTION:${data.details}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `reuniao_${(company.name || "empresa").replace(/[^\w\d]/g, "_")}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function businessPotential(company) {
+      let score = 0;
+      const revenue = Number(company.revenue || 0);
+      const employees = Number(company.employees || 0);
+      const type = (company.type || "").toLowerCase();
+      const text = `${company.problems || ""} ${company.ideas || ""} ${company.notes || ""}`.toLowerCase();
+
+      if (revenue >= 10000 && revenue <= 80000) score += 2.4;
+      else if (revenue > 80000 && revenue <= 250000) score += 2.0;
+      else if (revenue >= 4000 && revenue < 10000) score += 1.3;
+      else if (revenue > 250000) score += 1.0;
+
+      if (employees >= 2 && employees <= 10) score += 2.0;
+      else if (employees >= 11 && employees <= 25) score += 1.7;
+      else if (employees === 1) score += 0.8;
+      else if (employees > 25) score += 1.2;
+
+      const painKeywords = [
+        "atendimento","demora","cliente","clientes","venda","vendas","marketing",
+        "whatsapp","agendamento","agenda","controle","financeiro","estoque",
+        "organização","organizacao","resposta","processo","processos",
+        "captação","captacao","follow-up","follow up","conversão","conversao",
+        "anúncio","anuncio","tráfego","trafego","retorno","produtividade"
+      ];
+
+      let hits = 0;
+      for (const word of painKeywords) if (text.includes(word)) hits++;
+
+      if (hits >= 5) score += 2.3;
+      else if (hits >= 3) score += 1.7;
+      else if (hits >= 1) score += 1.0;
+
+      const highFitTypes = [
+        "loja","barbearia","salão","salao","clinica","clínica","academia",
+        "restaurante","lanchonete","mercado","farmácia","farmacia","pet shop",
+        "oficina","escola","studio","estética","estetica"
+      ];
+      const mediumFitTypes = [
+        "empresa","comércio","comercio","serviço","servico","consultório","consultorio"
+      ];
+
+      if (highFitTypes.some(t => type.includes(t))) score += 1.4;
+      else if (mediumFitTypes.some(t => type.includes(t))) score += 0.8;
+
+      if (company.cnpj) score += 0.4;
+      return Math.min(Math.round(score * 10) / 10, 10);
+    }
+
+    function closingChance(company) {
+      let score = 0;
+      const hasPhone = !!(company.ddd && company.phone);
+      const hasNotes = !!(company.notes && company.notes.trim());
+      const hasProblems = !!(company.problems && company.problems.trim());
+
+      if (hasPhone) score += 2.5;
+      if (company.cnpj) score += 0.8;
+      if (hasNotes) score += 1.2;
+      if (hasProblems) score += 0.8;
+      if (company.meetingDate && company.meetingTime) score += 0.7;
+
+      switch (company.status) {
+        case "Não contatado": score += 0.5; break;
+        case "Contatado": score += 2.0; break;
+        case "Interessado": score += 3.5; break;
+        case "Reunião": score += 4.5; break;
+        case "Cliente": score += 5.0; break;
+        case "Perdido": score += 0.2; break;
+      }
+      return Math.min(Math.round(score * 10) / 10, 10);
+    }
+
+    function scoreCompany(company) {
+      const potential = businessPotential(company);
+      const closing = closingChance(company);
+      return Math.min(Math.round(((potential * 0.6) + (closing * 0.4)) * 10) / 10, 10);
+    }
+
+    function scoreLabel(score) {
+      if (score < 4) return "Baixo";
+      if (score < 7) return "Médio";
+      return "Alto";
+    }
+
+    function scoreColor(score) {
+      if (score < 4) return "#f87171";
+      if (score < 7) return "#fbbf24";
+      return "#4ade80";
+    }
+
+    function priorityLabel(score) {
+      if (score >= 7.5) return "Atacar agora";
+      if (score >= 5) return "Acompanhar";
+      return "Baixa prioridade";
+    }
+
+    function scoreReasons(company) {
+      const reasons = [];
+      const revenue = Number(company.revenue || 0);
+      const employees = Number(company.employees || 0);
+      const type = (company.type || "").toLowerCase();
+      const text = `${company.problems || ""} ${company.notes || ""}`.toLowerCase();
+
+      if (revenue >= 10000 && revenue <= 80000) reasons.push("faixa boa de faturamento");
+      if (employees >= 2 && employees <= 10) reasons.push("operação com potencial de automação");
+      if (company.ddd && company.phone) reasons.push("contato disponível");
+      if (company.status === "Interessado") reasons.push("empresa demonstrou interesse");
+      if (company.status === "Reunião") reasons.push("negociação avançada");
+      if (company.cnpj) reasons.push("empresa formalizada");
+
+      if (
+        type.includes("loja") || type.includes("barbearia") || type.includes("clinica") ||
+        type.includes("clínica") || type.includes("academia") || type.includes("restaurante")
+      ) reasons.push("alto encaixe com sua solução");
+
+      if (
+        text.includes("atendimento") || text.includes("whatsapp") ||
+        text.includes("clientes") || text.includes("agendamento")
+      ) reasons.push("dor comercial identificada");
+
+      if (!reasons.length) reasons.push("potencial ainda em avaliação");
+      return reasons.slice(0, 3);
+    }
+
+    function generateSuggestion(company) {
+      const suggestions = [];
+      const revenue = Number(company.revenue || 0);
+      const employees = Number(company.employees || 0);
+      const type = (company.type || "").toLowerCase();
+      const problemsText = `${company.problems || ""} ${company.notes || ""}`.toLowerCase();
+
+      if (employees <= 3) suggestions.push("automatizar atendimento e organização interna");
+      if (revenue > 0 && revenue < 15000) suggestions.push("melhorar captação e conversão de clientes");
+      if (problemsText.includes("whatsapp") || problemsText.includes("atendimento")) suggestions.push("estruturar fluxo comercial no WhatsApp");
+      if (problemsText.includes("agenda") || problemsText.includes("agendamento")) suggestions.push("implementar sistema de agendamento mais eficiente");
+      if (problemsText.includes("cliente") || problemsText.includes("follow-up")) suggestions.push("criar rotina de acompanhamento e retenção de clientes");
+      if (type.includes("loja") || type.includes("mercado")) suggestions.push("melhorar pós-venda e relacionamento com clientes");
+      if (type.includes("barbearia") || type.includes("salão") || type.includes("salao") || type.includes("clinica") || type.includes("clínica")) {
+        suggestions.push("organizar agenda, confirmações e recorrência de clientes");
+      }
+      if (!suggestions.length) suggestions.push("avaliar operação comercial e identificar gargalos de crescimento");
+      return suggestions.slice(0, 3).join(", ");
+    }
+
+    function captureForm() {
+      const currentStatus = els.status.value;
+      const isMeeting = currentStatus === "Reunião";
+
+      return {
+        name: els.name.value.trim(),
+        type: els.type.value.trim(),
+        cnpj: cleanDigits(els.cnpj.value.trim()),
+        revenue: Number(els.revenue.value) || 0,
+        employees: Number(els.employees.value) || 0,
+        ddd: cleanDigits(els.ddd.value.trim()),
+        phone: cleanDigits(els.phone.value.trim()),
+        status: currentStatus,
+        meetingDate: isMeeting ? els.meetingDate.value : "",
+        meetingTime: isMeeting ? els.meetingTime.value : "",
+        hidePhoneInPdf: els.hidePhoneInPdf.checked,
+        problems: els.problems.value.trim(),
+        ideas: els.ideas.value.trim(),
+        notes: els.notes.value.trim()
+      };
+    }
+
+    function fillForm(company) {
+      editingId = company.id;
+      els.formTitle.innerText = "Editar empresa";
+      els.name.value = company.name || "";
+      els.type.value = company.type || "";
+      els.cnpj.value = company.cnpj || "";
+      els.revenue.value = company.revenue || "";
+      els.employees.value = company.employees || "";
+      els.ddd.value = company.ddd || "";
+      els.phone.value = company.phone || "";
+      els.status.value = company.status || "Não contatado";
+      els.meetingDate.value = company.meetingDate || "";
+      els.meetingTime.value = company.meetingTime || "";
+      els.hidePhoneInPdf.checked = !!company.hidePhoneInPdf;
+      els.problems.value = company.problems || "";
+      els.ideas.value = company.ideas || "";
+      els.notes.value = company.notes || "";
+      toggleMeetingFields();
+    }
+
+    function resetForm() {
+      editingId = null;
+      els.formTitle.innerText = "Nova empresa";
+      [
+        "name","type","cnpj","revenue","employees","ddd",
+        "phone","meetingDate","meetingTime","problems","ideas","notes"
+      ].forEach(id => { els[id].value = ""; });
+      els.status.value = "Não contatado";
+      els.hidePhoneInPdf.checked = false;
+      toggleMeetingFields();
+    }
+
+    function getUpdateSummary(previous, form) {
+      const changes = [];
+      if (previous.status !== form.status) changes.push(`Status: ${previous.status} -> ${form.status}`);
+
+      const oldMeeting = formatMeeting(previous.meetingDate, previous.meetingTime);
+      const newMeeting = formatMeeting(form.meetingDate, form.meetingTime);
+      if (oldMeeting !== newMeeting && (previous.status === "Reunião" || form.status === "Reunião")) {
+        changes.push(`Reunião: ${newMeeting}`);
+      }
+
+      if ((previous.problems || "") !== (form.problems || "")) changes.push("Problemas atualizados");
+      if ((previous.ideas || "") !== (form.ideas || "")) changes.push("Oportunidades atualizadas");
+      if ((previous.notes || "") !== (form.notes || "")) changes.push("Observações atualizadas");
+      if (!!previous.hidePhoneInPdf !== !!form.hidePhoneInPdf) {
+        changes.push(form.hidePhoneInPdf ? "WhatsApp ocultado no PDF" : "WhatsApp visível no PDF");
+      }
+
+      return changes.length ? changes.join(" | ") : "Dados atualizados";
+    }
+
+    function saveCompany() {
+      const form = captureForm();
+
+      if (!form.name) {
+        alert("Digite o nome da empresa.");
+        return;
+      }
+
+      if (form.status === "Reunião" && (!form.meetingDate || !form.meetingTime)) {
+        alert("Preencha data e horário da reunião.");
+        return;
+      }
+
+      if (editingId) {
+        const index = db.findIndex(c => c.id === editingId);
+        if (index === -1) {
+          alert("Não foi possível encontrar o registro para edição.");
+          return;
+        }
+
+        const previous = db[index];
+        db[index] = {
+          ...previous,
+          ...form,
+          updatedAt: new Date().toISOString(),
+          history: [
+            {
+              date: nowText(),
+              action: "Empresa editada",
+              summary: getUpdateSummary(previous, form)
+            },
+            ...(previous.history || [])
+          ]
+        };
+      } else {
+        db.unshift({
+          id: uid(),
+          ...form,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          history: [{
+            date: nowText(),
+            action: "Empresa cadastrada",
+            summary: form.status === "Reunião"
+              ? `Registro inicial criado | Reunião: ${formatMeeting(form.meetingDate, form.meetingTime)}`
+              : "Registro inicial criado"
+          }]
+        });
+      }
+
+      persist();
+      resetForm();
+      render();
+    }
+
+    function editCompany(id) {
+      const company = db.find(c => c.id === id);
+      if (!company) return;
+      fillForm(company);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteCompany(id) {
+      if (!confirm("Remover esta empresa?")) return;
+      db = db.filter(c => c.id !== id);
+      persist();
+      if (editingId === id) resetForm();
+      render();
+    }
+
+    function addHistoryNote(id) {
+      const note = prompt("Digite a nova atualização desse cliente:");
+      if (!note || !note.trim()) return;
+
+      const index = db.findIndex(c => c.id === id);
+      if (index === -1) return;
+
+      db[index].history = [
+        {
+          date: nowText(),
+          action: "Atualização manual",
+          summary: note.trim()
+        },
+        ...(db[index].history || [])
+      ];
+      db[index].updatedAt = new Date().toISOString();
+      persist();
+      render();
+    }
+
+    function badgeClass(status) {
+      const map = {
+        "Não contatado": "nao",
+        "Contatado": "contatado",
+        "Interessado": "interessado",
+        "Reunião": "reuniao",
+        "Cliente": "cliente",
+        "Perdido": "perdido"
+      };
+      return map[status] || "nao";
+    }
+
+    function renderStats(items) {
+      const total = items.length;
+      const negotiation = items.filter(c => ["Contatado","Interessado","Reunião"].includes(c.status)).length;
+      const clients = items.filter(c => c.status === "Cliente").length;
+      const avg = total ? Math.round((items.reduce((acc, c) => acc + scoreCompany(c), 0) / total) * 10) / 10 : 0;
+
+      els.statTotal.innerText = total;
+      els.statNegotiation.innerText = negotiation;
+      els.statClients.innerText = clients;
+      els.statPotential.innerText = avg;
+    }
+
+    function getVisibleItems() {
+      const search = els.search.value.toLowerCase().trim();
+      const statusFilter = els.filterStatus.value;
+      const sortBy = els.sortBy.value;
+
+      let items = [...db].filter(company => {
+        const formattedContact = formatPhone(company.ddd, company.phone).toLowerCase();
+        const meeting = formatMeeting(company.meetingDate, company.meetingTime).toLowerCase();
+
+        const matchesSearch =
+          (company.name || "").toLowerCase().includes(search) ||
+          (company.type || "").toLowerCase().includes(search) ||
+          formatCNPJ(company.cnpj).toLowerCase().includes(search) ||
+          formattedContact.includes(search) ||
+          meeting.includes(search);
+
+        const matchesStatus = statusFilter === "Todos" || company.status === statusFilter;
+        return matchesSearch && matchesStatus;
+      });
+
+      if (sortBy === "name") items.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+      else if (sortBy === "score") items.sort((a, b) => scoreCompany(b) - scoreCompany(a));
+      else items.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+
+      return items;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function render() {
+      const items = getVisibleItems();
+      renderStats(items);
+
+      if (!items.length) {
+        els.companyList.innerHTML = '<div class="empty">Nenhuma empresa encontrada com esse filtro.</div>';
+        return;
+      }
+
+      els.companyList.innerHTML = items.map(company => {
+        const score = scoreCompany(company);
+        const reasons = scoreReasons(company);
+        const whatsappLink = getWhatsAppLink(company.ddd, company.phone);
+        const calendarLink = getGoogleCalendarLink(company);
+
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>${escapeHtml(company.name)}</h3>
+                <div class="subtitle">${escapeHtml(company.type || "Tipo não informado")} · ${priorityLabel(score)}</div>
+              </div>
+              <span class="badge ${badgeClass(company.status)}">${escapeHtml(company.status)}</span>
+            </div>
+
+            <div class="grid">
+              <div class="item"><span>CNPJ</span><strong>${escapeHtml(formatCNPJ(company.cnpj))}</strong></div>
+              <div class="item"><span>Faturamento estimado</span><strong>R$ ${Number(company.revenue || 0).toLocaleString("pt-BR")}</strong></div>
+              <div class="item"><span>Funcionários</span><strong>${company.employees || 0}</strong></div>
+              <div class="item"><span>Contato</span><strong>${escapeHtml(formatPhone(company.ddd, company.phone))}</strong></div>
+              <div class="item"><span>Reunião</span><strong>${escapeHtml(formatMeeting(company.meetingDate, company.meetingTime))}</strong></div>
+              <div class="item"><span>Prioridade</span><strong style="color:${scoreColor(score)}">${score}/10 - ${scoreLabel(score)}</strong></div>
+            </div>
+
+            <div class="analysis">
+              <strong>Diagnóstico</strong>
+              <p><span class="muted">Problemas:</span> ${escapeHtml(company.problems || "Não informado")}</p>
+              <p><span class="muted">Melhorias:</span> ${escapeHtml(company.ideas || generateSuggestion(company))}</p>
+              <p><span class="muted">Observações:</span> ${escapeHtml(company.notes || "Sem observações")}</p>
+              <p><span class="muted">PDF:</span> ${company.hidePhoneInPdf ? "WhatsApp oculto" : "WhatsApp visível"}</p>
+              <div class="chips">${reasons.map(reason => `<span class="chip">${escapeHtml(reason)}</span>`).join("")}</div>
+            </div>
+
+            <div class="actions">
+              <button class="btn-primary" onclick="editCompany('${company.id}')">Editar</button>
+              <button class="btn-secondary" onclick="addHistoryNote('${company.id}')">Adicionar histórico</button>
+              <button class="btn-warning" onclick="generateProposalById('${company.id}')">Gerar PDF</button>
+              ${calendarLink ? `<a class="btn btn-secondary" target="_blank" href="${calendarLink}">Agenda</a>` : ``}
+              ${calendarLink ? `<button class="btn btn-secondary" onclick="downloadICS('${company.id}')">ICS</button>` : ``}
+              ${whatsappLink ? `<a class="btn btn-success" target="_blank" href="${whatsappLink}">WhatsApp</a>` : ``}
+              <button class="btn-danger" onclick="deleteCompany('${company.id}')">Excluir</button>
+            </div>
+
+            <div class="history">
+              <h4>Histórico</h4>
+              <ul>
+                ${(company.history || []).length
+                  ? (company.history || []).map(h => `
+                      <li><strong>${escapeHtml(h.action || "Atualização")}</strong> - ${escapeHtml(h.summary || "")}<br><span class="muted">${escapeHtml(h.date || "")}</span></li>
+                    `).join("")
+                  : `<li><strong>Sem histórico</strong><br><span class="muted">Ainda não há registros adicionais.</span></li>`
+                }
+              </ul>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function opportunityTier(score) {
+      if (score >= 7.5) return "Oportunidade elevada";
+      if (score >= 5) return "Oportunidade relevante";
+      return "Oportunidade em avaliação";
+    }
+
+    function urgencyTier(score) {
+      if (score >= 7) return "Momento favorável para avançar";
+      if (score >= 4.5) return "Momento de acompanhamento estruturado";
+      return "Momento de observação e diagnóstico";
+    }
+
+    function generateProposalById(id) {
+      const company = db.find(c => c.id === id);
+      if (!company) return;
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+
+      const page = { w: 210, h: 297, m: 16 };
+      const colors = {
+        bg: [7, 12, 22],
+        panel: [10, 19, 35],
+        panel2: [16, 28, 48],
+        line: [40, 59, 89],
+        white: [255, 255, 255],
+        soft: [203, 213, 225],
+        muted: [148, 163, 184],
+        accent: [59, 130, 246],
+        warn: [250, 204, 21],
+        ink: [15, 23, 42],
+        paper: [248, 250, 252],
+        border: [226, 232, 240]
+      };
+
+      const finalScore = scoreCompany(company);
+      const closeScore = closingChance(company);
+      const reasons = scoreReasons(company);
+      const suggestions = (company.ideas || generateSuggestion(company))
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean)
+        .slice(0, 4);
+
+      const pains = (company.problems || "")
+        .split(/[.;,\n]/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .slice(0, 5);
+
+      let y = 0;
+
+      function footer() {
+        doc.setDrawColor(...colors.border);
+        doc.line(page.m, 285, page.w - page.m, 285);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8.5);
+        doc.setTextColor(...colors.muted);
+        doc.text("ShiftCore - Documento executivo", page.m, 290);
+        const txt = `Pagina ${doc.getCurrentPageInfo().pageNumber}`;
+        doc.text(txt, page.w - page.m - doc.getTextWidth(txt), 290);
+      }
+
+      function ensure(extra = 18) {
+        if (y + extra > 278) {
+          footer();
+          doc.addPage();
+          drawInnerPage();
+        }
+      }
+
+      function drawCover() {
+        doc.setFillColor(...colors.bg);
+        doc.rect(0, 0, page.w, page.h, "F");
+
+        doc.setFillColor(...colors.panel);
+        doc.roundedRect(10, 10, 190, 277, 9, 9, "F");
+        doc.setDrawColor(...colors.line);
+        doc.setLineWidth(0.5);
+        doc.roundedRect(14, 14, 182, 269, 7, 7);
+        doc.setFillColor(...colors.accent);
+        doc.rect(14, 14, 182, 4, "F");
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(22);
+        doc.setTextColor(...colors.white);
+        doc.text("ShiftCore", 26, 36);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10.5);
+        doc.setTextColor(...colors.soft);
+        doc.text("Diagnostico executivo e proposta de evolucao", 26, 44);
+
+        doc.setFillColor(...colors.panel2);
+        doc.roundedRect(126, 28, 56, 30, 6, 6, "F");
+        doc.setDrawColor(...colors.accent);
+        doc.roundedRect(126, 28, 56, 30, 6, 6);
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.8);
+        doc.setTextColor(...colors.soft);
+        doc.text("NIVEL DE OPORTUNIDADE", 132, 39);
+        doc.setFontSize(11);
+        doc.setTextColor(...colors.white);
+        doc.text(opportunityTier(finalScore), 132, 49);
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(20);
+        doc.setTextColor(...colors.white);
+        const nameLines = doc.splitTextToSize(company.name || "Empresa", 92);
+        doc.text(nameLines, 26, 74);
+
+        let yy = 74 + nameLines.length * 8 + 6;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10.5);
+        doc.setTextColor(...colors.soft);
+        const intro = doc.splitTextToSize(
+          "Este documento foi estruturado para apresentar uma leitura estrategica da operacao atual, destacando oportunidade de melhoria, riscos do cenario atual e direcao recomendada para evolucao com apoio da ShiftCore.",
+          86
+        );
+        doc.text(intro, 26, yy);
+        yy += intro.length * 5.5 + 10;
+
+        doc.setDrawColor(...colors.line);
+        doc.line(26, yy, 112, yy);
+        yy += 10;
+
+        const meta = [
+          ["Tipo", company.type || "-"],
+          ["CNPJ", formatCNPJ(company.cnpj)],
+          ["Status", company.status || "-"],
+          ["Reunião", formatMeeting(company.meetingDate, company.meetingTime)]
+        ];
+
+        if (!company.hidePhoneInPdf) {
+          meta.splice(2, 0, ["Contato", formatPhone(company.ddd, company.phone)]);
+        }
+
+        meta.forEach(([k, v]) => {
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(8.5);
+          doc.setTextColor(...colors.muted);
+          doc.text(String(k).toUpperCase(), 26, yy);
+
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(10.3);
+          doc.setTextColor(...colors.white);
+          const lines = doc.splitTextToSize(String(v || "-"), 68);
+          doc.text(lines, 48, yy);
+          yy += Math.max(7, lines.length * 5);
+        });
+
+        doc.setFillColor(...colors.panel2);
+        doc.roundedRect(26, 205, 152, 46, 5, 5, "F");
+        doc.setDrawColor(...colors.line);
+        doc.roundedRect(26, 205, 152, 46, 5, 5);
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10.5);
+        doc.setTextColor(...colors.white);
+        doc.text("Sintese executiva", 34, 218);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.6);
+        doc.setTextColor(...colors.soft);
+        const sum = doc.splitTextToSize(
+          `${company.name} apresenta sinais consistentes de oportunidade em organizacao operacional, melhoria de atendimento e evolucao comercial. O momento atual sugere ${urgencyTier(closeScore).toLowerCase()}.`,
+          136
+        );
+        doc.text(sum, 34, 227);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8.8);
+        doc.setTextColor(...colors.muted);
+        doc.text("ShiftCore - Fernando Almeida", 26, 270);
+      }
+
+      function drawInnerPage() {
+        doc.setFillColor(...colors.paper);
+        doc.rect(0, 0, page.w, page.h, "F");
+        doc.setFillColor(...colors.accent);
+        doc.rect(0, 0, page.w, 8, "F");
+        y = 26;
+      }
+
+      function section(title, kicker = "") {
+        ensure(20);
+        if (kicker) {
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(8.5);
+          doc.setTextColor(...colors.accent);
+          doc.text(kicker.toUpperCase(), page.m, y);
+          y += 5;
+        }
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(16);
+        doc.setTextColor(...colors.ink);
+        doc.text(title, page.m, y);
+        y += 4;
+        doc.setDrawColor(...colors.border);
+        doc.line(page.m, y, page.w - page.m, y);
+        y += 8;
+      }
+
+      function paragraph(text, opts = {}) {
+        const size = opts.size || 10.5;
+        const gap = opts.gap || 5.2;
+        const width = opts.width || (page.w - page.m * 2);
+        const x = opts.x || page.m;
+        const bold = opts.bold || false;
+        const color = opts.color || colors.ink;
+        doc.setFont("helvetica", bold ? "bold" : "normal");
+        doc.setFontSize(size);
+        doc.setTextColor(...color);
+        const lines = doc.splitTextToSize(String(text || ""), width);
+        ensure(lines.length * gap + 4);
+        doc.text(lines, x, y);
+        y += lines.length * gap;
+      }
+
+      function bulletList(items) {
+        items.filter(Boolean).forEach(item => {
+          const lines = doc.splitTextToSize(item, 165);
+          ensure(lines.length * 5.2 + 4);
+          doc.setFillColor(...colors.accent);
+          doc.circle(page.m + 1.7, y - 1.1, 0.9, "F");
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(10.3);
+          doc.setTextColor(...colors.ink);
+          doc.text(lines, page.m + 6, y);
+          y += lines.length * 5.2 + 1.5;
+        });
+      }
+
+      function impactBox(title, text, accent = [59,130,246]) {
+        const lines = doc.splitTextToSize(text, 162);
+        const h = 14 + lines.length * 5.1;
+        ensure(h + 8);
+        doc.setFillColor(255,255,255);
+        doc.setDrawColor(...colors.border);
+        doc.roundedRect(page.m, y, 178, h, 4, 4, "FD");
+        doc.setFillColor(...accent);
+        doc.rect(page.m, y, 3, h, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10.5);
+        doc.setTextColor(...colors.ink);
+        doc.text(title, page.m + 8, y + 8);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10.1);
+        doc.text(lines, page.m + 8, y + 14);
+        y += h + 8;
+      }
+
+      drawCover();
+      footer();
+
+      doc.addPage();
+      drawInnerPage();
+
+      section("Leitura executiva", "Visao de oportunidade");
+      paragraph(
+        `${company.name} demonstra um cenario com espaco real para evolucao. A leitura atual aponta para uma empresa que pode ganhar clareza operacional, maior consistencia no atendimento e melhor capacidade de crescimento com ajustes estrategicos bem direcionados.`
+      );
+
+      impactBox(
+        "Leitura central da ShiftCore",
+        `Hoje a empresa se enquadra em um quadro de ${opportunityTier(finalScore).toLowerCase()}, com ${urgencyTier(closeScore).toLowerCase()}. Isso indica um momento adequado para transformar diagnostico em acao estruturada.`
+      );
+
+      section("Sinais observados no cenario atual", "Diagnostico");
+      paragraph("Os pontos abaixo ajudam a explicar por que a operacao pode estar deixando valor na mesa e por que existe espaco concreto para melhora.");
+      if (pains.length) {
+        bulletList(pains);
+      } else {
+        bulletList([
+          "Ainda nao existe diagnostico aprofundado suficiente, o que reforca a necessidade de uma conversa executiva mais detalhada.",
+          "Mesmo com informacoes iniciais, o contexto ja indica oportunidade para estrutura e melhoria."
+        ]);
+      }
+
+      section("Impacto do cenario atual", "Risco");
+      impactBox(
+        "O que tende a acontecer quando a estrutura nao evolui",
+        "Quando atendimento, organizacao interna e rotina comercial nao acompanham o ritmo do negocio, a empresa tende a perder previsibilidade, velocidade de resposta e aproveitamento de oportunidade. Isso afeta crescimento, experiencia do cliente e eficiencia operacional.",
+        [250,204,21]
+      );
+
+      section("Direcao proposta pela ShiftCore", "Movimento recomendado");
+      paragraph(
+        "A recomendacao nao e apenas adicionar ferramentas ou processos. O objetivo e organizar a operacao em torno de um fluxo mais inteligente, com foco em ganho perceptivel, clareza de execucao e aumento de consistencia."
+      );
+      bulletList(
+        suggestions.length ? suggestions : [
+          "estruturar melhor atendimento e acompanhamento comercial",
+          "implementar automacoes com impacto imediato na rotina",
+          "organizar processo de resposta, relacionamento e retencao"
+        ]
+      );
+
+      if (company.status === "Reunião" && company.meetingDate && company.meetingTime) {
+        section("Agenda comercial", "Reuniao");
+        impactBox(
+          "Reunião registrada",
+          `A reunião comercial está marcada para ${formatMeeting(company.meetingDate, company.meetingTime)}. Este ponto deve ser tratado como momento de avanço estratégico da negociação.`,
+          [34,197,94]
+        );
+      }
+
+      section("Proximo passo recomendado", "Fechamento");
+      impactBox(
+        "O movimento mais inteligente agora",
+        "O melhor proximo passo e converter este diagnostico em uma proposta de implementacao objetiva, priorizando a frente de melhoria com maior impacto imediato. Isso facilita a entrada da ShiftCore com mais seguranca, mais clareza de valor e maior chance de resultado rapido.",
+        [34,197,94]
+      );
+
+      paragraph(
+        `Este documento foi pensado para apoiar decisao, nao apenas observacao. A leitura feita sugere que ${company.name} ja apresenta sinais suficientes para avancar para uma conversa executiva mais direcionada, com foco em acao, estrutura e crescimento.`
+      );
+
+      footer();
+
+      const safeName = (company.name || "empresa").replace(/[^\w\d]/g, "_");
+      doc.save(`shiftcore_proposta_executiva_${safeName}.pdf`);
+    }
+  </script>
+</body>
+</html>
